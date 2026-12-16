@@ -163,6 +163,7 @@ variable "eks" {
       desired_size   = number
       disk_size      = optional(number, 50)
       capacity_type  = optional(string, "ON_DEMAND")
+      ami_type       = optional(string)
     })
     windows_node_group = object({
       instance_types = list(string)
@@ -171,6 +172,7 @@ variable "eks" {
       desired_size   = number
       disk_size      = optional(number, 50)
       capacity_type  = optional(string, "ON_DEMAND")
+      ami_type       = optional(string)
     })
     tags = optional(map(string), {})
   })
