@@ -600,6 +600,24 @@ set_yaml_scalar_in_section() {
   sed -i "/^$section:/,/^[^[:space:]]/ s|^\([[:space:]]*$key:[[:space:]]*\).*|\1\"$r\"|" "$file"
 }
 
+# Like set_yaml_scalar_in_section, but inserts the key (4-space indent) directly under the section header when absent.
+ensure_yaml_scalar_in_section() {
+  local file="$1"
+  local section="$2"
+  local key="$3"
+  local value="$4"
+  if sed -n "/^$section:/,/^[^[:space:]]/p" "$file" | grep -Eq "^[[:space:]]+$key:"; then
+    set_yaml_scalar_in_section "$file" "$section" "$key" "$value"
+  else
+    local esc
+    esc=$(printf '%s' "$value" | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g')
+    YAML_VAL="$esc" awk -v s="$section" -v k="$key" '
+      { print }
+      !done && $0 ~ ("^" s ":[[:space:]]*$") { printf "    %s: \"%s\"\n", k, ENVIRON["YAML_VAL"]; done = 1 }
+    ' "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+  fi
+}
+
 normalize_dns_name() {
   local v="$1"
   v=$(printf '%s' "$v" | tr '[:upper:]' '[:lower:]')
@@ -1024,6 +1042,14 @@ JSON
         # Always stamp SQL server/database from live runtime values, even if Settings.yaml has blanks.
         set_yaml_scalar_in_section /tmp/Settings.yaml "sqlServer" "name" "$DB_ENDPOINT"
         set_yaml_scalar_in_section /tmp/Settings.yaml "sqlServer" "databaseName" "$DB_NAME"
+        # Chart template secret-dataDBConnectionString.yaml requires sqlServer.DBDataConnectionString (b64enc fails on nil).
+        # Optional override via profisee_deploy.environment.DATA_DB_CONNECTION_STRING; defaults to empty string.
+        ensure_yaml_scalar_in_section /tmp/Settings.yaml "sqlServer" "DBDataConnectionString" "$DATA_DB_CONNECTION_STRING"
+        # Always stamp external DNS from the live Route53 record so Settings.yaml can't drift from config.
+        app_dns_name=$(printf '%s' "$ROUTE53_RECORD_NAME" | sed 's/\.$//')
+        log "Stamping externalDnsName/externalDnsUrl from Route53 record: $app_dns_name"
+        ensure_yaml_scalar_in_section /tmp/Settings.yaml "profiseeRunTime" "externalDnsName" "$app_dns_name"
+        ensure_yaml_scalar_in_section /tmp/Settings.yaml "profiseeRunTime" "externalDnsUrl" "https://$app_dns_name"
         replace_settings_placeholder /tmp/Settings.yaml '$SQLUSERNAME' "$runtime_sql_user"
         replace_settings_placeholder /tmp/Settings.yaml '$SQLUSERPASSWORD' "$runtime_sql_pass"
         if [ -n "$ACR_USER" ]; then replace_settings_placeholder /tmp/Settings.yaml '$ACRUSER' "$ACR_USER"; fi

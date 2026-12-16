@@ -326,6 +326,9 @@ try {
 
 $json.eks.linux_node_group.instance_types = Coerce-List "EKS linux instance types" $json.eks.linux_node_group.instance_types
 $json.eks.windows_node_group.instance_types = Coerce-List "EKS windows instance types" $json.eks.windows_node_group.instance_types
+$defaultWindowsAmiType = "WINDOWS_CORE_2025_x86_64"
+Ensure-ObjectProperty $json.eks.windows_node_group "ami_type" $defaultWindowsAmiType | Out-Null
+if (-not $json.eks.windows_node_group.ami_type) { $json.eks.windows_node_group.ami_type = $defaultWindowsAmiType }
 if (-not $NoPrompt) {
   $json.eks.linux_node_group.instance_types = Read-List "Linux node instance types" $json.eks.linux_node_group.instance_types
   $json.eks.linux_node_group.min_size = Read-Number "Linux node min size" $json.eks.linux_node_group.min_size
@@ -336,6 +339,7 @@ if (-not $NoPrompt) {
   $json.eks.windows_node_group.min_size = Read-Number "Windows node min size" $json.eks.windows_node_group.min_size
   $json.eks.windows_node_group.max_size = Read-Number "Windows node max size" $json.eks.windows_node_group.max_size
   $json.eks.windows_node_group.desired_size = Read-Number "Windows node desired size" $json.eks.windows_node_group.desired_size
+  $json.eks.windows_node_group.ami_type = Read-Value "Windows node AMI type (e.g. WINDOWS_CORE_2025_x86_64, WINDOWS_CORE_2022_x86_64)" $json.eks.windows_node_group.ami_type
 }
 
 Ensure-ObjectProperty $json "rds_sqlserver" @{} | Out-Null
@@ -371,6 +375,38 @@ if (-not $NoPrompt) {
   }
 
   Save-Config $configPath $json
+}
+
+# ---------------------------------------------------------------------------
+# Route53 (app DNS record). record_name drives externalDnsName/externalDnsUrl in Settings.yaml.
+# Template placeholders are replaced with ACM-derived defaults, then prompted.
+# ---------------------------------------------------------------------------
+$templateHostedZoneId = "Z1234567890ABC"
+$acmDomainForDns = [string]$json.acm.domain_name
+if ($acmDomainForDns.StartsWith("*.")) { $acmDomainForDns = $acmDomainForDns.Substring(2) }
+if (-not $json.route53.hosted_zone_id -or $json.route53.hosted_zone_id -eq $templateHostedZoneId) {
+  if ($json.acm.hosted_zone_id -and $json.acm.hosted_zone_id -ne $templateHostedZoneId) {
+    $json.route53.hosted_zone_id = $json.acm.hosted_zone_id
+  }
+}
+if (-not $json.route53.record_name -or ([string]$json.route53.record_name).EndsWith("example.com")) {
+  if ($acmDomainForDns -and -not $acmDomainForDns.EndsWith("example.com")) {
+    $json.route53.record_name = "mdm." + $acmDomainForDns
+  }
+}
+if (-not $NoPrompt) {
+  $json.route53.enabled = Read-Bool "Route53 record management enabled" $json.route53.enabled
+  $json.route53.hosted_zone_id = Read-Value "Route53 hosted zone ID (app record)" $json.route53.hosted_zone_id
+  $json.route53.record_name = Read-Value "Route53 record name / app FQDN (e.g. mdm.<domain>)" $json.route53.record_name
+}
+if ($json.route53.record_name) {
+  $json.route53.record_name = ([string]$json.route53.record_name).TrimEnd(".")
+}
+if (-not $json.route53.record_name -or ([string]$json.route53.record_name).EndsWith("example.com")) {
+  Write-Host ("Warning: route53.record_name is '{0}'. Set it to the real app FQDN; it is used for externalDnsName/externalDnsUrl and the app deploy." -f $json.route53.record_name)
+}
+if (-not $json.route53.hosted_zone_id -or $json.route53.hosted_zone_id -eq $templateHostedZoneId) {
+  Write-Host ("Warning: route53.hosted_zone_id is '{0}'. Set it to the real hosted zone ID." -f $json.route53.hosted_zone_id)
 }
 
 $json.vpc.azs = Coerce-List "VPC AZs" $json.vpc.azs

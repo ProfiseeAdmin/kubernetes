@@ -65,7 +65,7 @@
   },
   "eks": {
     "cluster_name": "my-product-eks",
-    "cluster_version": "1.29",
+    "cluster_version": "1.36",
     "cluster_log_group_retention_in_days": 14,
     "endpoint_public_access": false,
     "endpoint_private_access": true,
@@ -83,7 +83,8 @@
       ],
       "min_size": 1,
       "max_size": 2,
-      "desired_size": 1
+      "desired_size": 1,
+      "ami_type": "WINDOWS_CORE_2025_x86_64"
     }
   },
   "rds_sqlserver": {
@@ -108,7 +109,7 @@
   "route53": {
     "enabled": true,
     "hosted_zone_id": "Z1234567890ABC",
-    "record_name": "app.example.com"
+    "record_name": "mdm.app.example.com"
   },
   "jumpbox": {
     "enabled": false,

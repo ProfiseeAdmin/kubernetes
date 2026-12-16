@@ -140,6 +140,15 @@ try {
 }
 
 if ($cfg) {
+  # Node group AMI types (eks.<linux|windows>_node_group.ami_type) are passed to tofu via -var-file.
+  # When unset, the eks module defaults apply (Linux: AL2023/AL2 by cluster version; Windows: WINDOWS_CORE_2022_x86_64).
+  $eksCfg = Get-PropValue $cfg "eks"
+  foreach ($ng in @("linux_node_group", "windows_node_group")) {
+    $ngAmi = Get-PropValue (Get-PropValue $eksCfg $ng) "ami_type"
+    $ngAmiText = if ($ngAmi) { $ngAmi } else { "<module default>" }
+    Write-Host ("EKS {0} ami_type: {1}" -f $ng, $ngAmiText)
+  }
+
   $profiseeDeployCfgEarly = Get-ProfiseeDeployConfig $cfg
   $profiseeDeployEnabledEarly = Get-PropValue $profiseeDeployCfgEarly "enabled"
   if ($profiseeDeployEnabledEarly -eq $true) {
