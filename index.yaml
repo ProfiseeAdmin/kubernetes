@@ -3,7 +3,17 @@ entries:
   profisee-platform:
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.2988706-05:00"
+    created: "2026-12-21T17:39:44.2028549-05:00"
+    description: A Helm chart for Profisee Platform on Kubernetes
+    digest: 10f1674a4a54f9ae8a174e1f954caef62ca7bdcebb536363ae6e5764f2e53d95
+    name: profisee-platform
+    type: application
+    urls:
+    - https://profiseeadmin.github.io/kubernetes/profisee-platform-0.1.46.tgz
+    version: 0.1.46
+  - apiVersion: v2
+    appVersion: 1.16.0
+    created: "2026-12-21T17:39:44.2005619-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: eeacd2cda71e935f06a10a1557912720b0ac9ccc8dbc5785129979aba91d8092
     name: profisee-platform
@@ -13,7 +23,7 @@ entries:
     version: 0.1.45
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.2970137-05:00"
+    created: "2026-12-21T17:39:44.1992642-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: e6998bf5d322213a1048286ba5d856190611260a3a11b3f6eccdd9b35acf7cad
     name: profisee-platform
@@ -23,7 +33,7 @@ entries:
     version: 0.1.44
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.2650735-05:00"
+    created: "2026-12-21T17:39:44.1977771-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: cf7561a25181a90c7d77899d975d69cb24c2e1d3f927ec66206957f3c2c7215c
     name: profisee-platform
@@ -33,7 +43,7 @@ entries:
     version: 0.1.43
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.2332676-05:00"
+    created: "2026-12-21T17:39:44.1961031-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: 9a5e5c588d3f4f5cf5c207378a417ea00efe2d9de0dd1019eca953b176195ce0
     name: profisee-platform
@@ -43,7 +53,7 @@ entries:
     version: 0.1.42
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.2038216-05:00"
+    created: "2026-12-21T17:39:44.1936142-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: 331b65657e8a97941be7ee21f0d758d3dade1935ca21097ef6aaffcef1f9f12d
     name: profisee-platform
@@ -53,7 +63,7 @@ entries:
     version: 0.1.41
   - apiVersion: v2
     appVersion: 1.16.0
-    created: "2026-11-17T09:41:20.1707581-05:00"
+    created: "2026-12-21T17:39:44.1920681-05:00"
     description: A Helm chart for Profisee Platform on Kubernetes
     digest: 14d300635582c16f1e6c72a3afb3514e412be74049415ec15dca94d914ca6169
     name: profisee-platform
@@ -61,4 +71,4 @@ entries:
     urls:
     - https://profiseeadmin.github.io/kubernetes/profisee-platform-0.1.40.tgz
     version: 0.1.40
-generated: "2026-11-17T09:41:20.1373631-05:00"
+generated: "2026-12-21T17:39:44.1902645-05:00"
